@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Yacd/Yacd.csproj" />
+    <Project Path="src/Yacd.SourceGen/Yacd.SourceGen.csproj" />
+    <Project Path="src/Yacd.AspNetCore/Yacd.AspNetCore.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Yacd.Tests/Yacd.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/Yacd.Benchmarks/Yacd.Benchmarks.csproj" />
+  </Folder>
+</Solution>

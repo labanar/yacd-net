@@ -1,0 +1,112 @@
+using Xunit;
+
+namespace Yacd.Tests;
+
+public class FullParseTests
+{
+    private readonly UserAgentParser _parser = UserAgentParser.Instance;
+
+    [Fact]
+    public void ChromeOnWindows()
+    {
+        var ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Chrome"));
+        Assert.True(result.OsFamily.SequenceEqual("Windows"));
+        Assert.Equal("Desktop", result.DeviceType.ToString());
+        Assert.Equal("Browser", result.ClientType.ToString());
+        Assert.False(result.IsMobile);
+        Assert.False(result.IsWebView);
+    }
+
+    [Fact]
+    public void SafariOnIPhone()
+    {
+        var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Safari"));
+        Assert.True(result.OsFamily.SequenceEqual("iOS"));
+        Assert.Equal(17, result.OsMajor);
+        Assert.Equal(1, result.OsMinor);
+        Assert.Equal(2, result.OsPatch);
+        Assert.True(result.IsMobile);
+    }
+
+    [Fact]
+    public void EdgeOnWindows()
+    {
+        var ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Edg/120.0.0.0";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Edge"));
+        Assert.True(result.OsFamily.SequenceEqual("Windows"));
+    }
+
+    [Fact]
+    public void FirefoxOnLinux()
+    {
+        var ua = "Mozilla/5.0 (X11; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/121.0";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Firefox"));
+        Assert.True(result.OsFamily.SequenceEqual("Linux"));
+        Assert.Equal("Desktop", result.DeviceType.ToString());
+    }
+
+    [Fact]
+    public void ChromeOnAndroid()
+    {
+        var ua = "Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Chrome"));
+        Assert.True(result.OsFamily.SequenceEqual("Android"));
+        Assert.Equal(13, result.OsMajor);
+        Assert.True(result.IsMobile);
+    }
+
+    [Fact]
+    public void SafariOnMac()
+    {
+        var ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Safari"));
+        Assert.True(result.OsFamily.SequenceEqual("MacOS"));
+        Assert.Equal("Desktop", result.DeviceType.ToString());
+    }
+
+    [Fact]
+    public void SafariOnIPad()
+    {
+        var ua = "Mozilla/5.0 (iPad; CPU OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Safari"));
+        Assert.True(result.OsFamily.SequenceEqual("iOS"));
+        Assert.Equal(17, result.OsMajor);
+        Assert.Equal(1, result.OsMinor);
+    }
+
+    [Fact]
+    public void EmptyUserAgent()
+    {
+        var result = _parser.Parse("");
+
+        Assert.Equal("Browser", result.ClientType.ToString());
+        Assert.True(result.BrowserName.IsEmpty);
+        Assert.True(result.OsFamily.IsEmpty);
+    }
+
+    [Fact]
+    public void OperaBrowser()
+    {
+        var ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 OPR/106.0.0.0";
+        var result = _parser.Parse(ua);
+
+        Assert.True(result.BrowserName.SequenceEqual("Opera"));
+        Assert.True(result.OsFamily.SequenceEqual("Windows"));
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(test -f \"$HOME/AppData/Roaming/NuGet/NuGet.Config\")",
+      "Read(//c/Users/Rami/source/repos/uaparser-net/$HOME/AppData/Roaming/NuGet/**)",
+      "WebSearch",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet:*)",
+      "Bash(curl:*)",
+      "Bash(node:*)",
+      "Bash(python3:*)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
+    ]
+  }
+}
