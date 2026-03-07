@@ -1,3 +1,4 @@
+using Yacd;
 using Yacd.Helpers;
 using Yacd.Lookups;
 
@@ -17,7 +18,7 @@ internal ref struct ClientHintsDetector
     private ReadOnlySpan<char> _model;
     private ReadOnlySpan<char> _deviceBrand;
     private ReadOnlySpan<char> _deviceName;
-    private ReadOnlySpan<char> _deviceType;
+    private DeviceType _deviceType;
     private bool _isMobile;
     private bool _mobileSet;
 
@@ -71,14 +72,14 @@ internal ref struct ClientHintsDetector
             {
                 _deviceBrand = androidEntry.Brand;
                 _deviceName = androidEntry.Name;
-                _deviceType = _deviceName.Contains("Tab", StringComparison.OrdinalIgnoreCase) ? "Tablet" : "Smartphone";
+                _deviceType = _deviceName.Contains("Tab", StringComparison.OrdinalIgnoreCase) ? DeviceType.Tablet : DeviceType.Smartphone;
             }
             // Try Apple device lookup
             else if (AppleDeviceLookup.TryGetDevice(_model, out var appleEntry))
             {
                 _deviceBrand = "Apple";
                 _deviceName = appleEntry.Name;
-                _deviceType = _deviceName.Contains("pad", StringComparison.OrdinalIgnoreCase) ? "Tablet" : "Smartphone";
+                _deviceType = _deviceName.Contains("pad", StringComparison.OrdinalIgnoreCase) ? DeviceType.Tablet : DeviceType.Smartphone;
             }
         }
 
@@ -172,14 +173,14 @@ internal ref struct ClientHintsDetector
     public readonly void Apply(
         ref ReadOnlySpan<char> browserName,
         ref ReadOnlySpan<char> browserVersion,
-        ref ReadOnlySpan<char> osFamily,
+        ref OsFamily osFamily,
         ref int osMajor,
         ref int osMinor,
         ref int osPatch,
         ref ReadOnlySpan<char> deviceBrand,
         ref ReadOnlySpan<char> deviceModel,
         ref ReadOnlySpan<char> deviceName,
-        ref ReadOnlySpan<char> deviceType,
+        ref DeviceType deviceType,
         ref bool isMobile)
     {
         // Browser: override if CH detected a browser
@@ -208,7 +209,7 @@ internal ref struct ClientHintsDetector
             deviceModel = _model;
             if (_deviceBrand.Length > 0) deviceBrand = _deviceBrand;
             if (_deviceName.Length > 0) deviceName = _deviceName;
-            if (_deviceType.Length > 0) deviceType = _deviceType;
+            if (_deviceType != DeviceType.Unknown) deviceType = _deviceType;
         }
 
         // Mobile
@@ -216,7 +217,7 @@ internal ref struct ClientHintsDetector
             isMobile = _isMobile;
 
         // Infer device type from platform when not set by model lookup
-        if (deviceType.Length == 0 && _platform.Length > 0)
+        if (deviceType == DeviceType.Unknown && _platform.Length > 0)
         {
             if (_platform.Equals("Windows", StringComparison.OrdinalIgnoreCase) ||
                 _platform.Equals("macOS", StringComparison.OrdinalIgnoreCase) ||
@@ -224,25 +225,25 @@ internal ref struct ClientHintsDetector
                 _platform.Equals("Chrome OS", StringComparison.OrdinalIgnoreCase) ||
                 _platform.Equals("Chromium OS", StringComparison.OrdinalIgnoreCase))
             {
-                deviceType = "Desktop";
+                deviceType = DeviceType.Desktop;
             }
             else if (_isMobile)
             {
-                deviceType = "Smartphone";
+                deviceType = DeviceType.Smartphone;
             }
         }
     }
 
-    private static ReadOnlySpan<char> MapPlatformToOsFamily(ReadOnlySpan<char> platform)
+    private static OsFamily MapPlatformToOsFamily(ReadOnlySpan<char> platform)
     {
-        if (platform.Equals("Windows", StringComparison.OrdinalIgnoreCase)) return "Windows";
-        if (platform.Equals("macOS", StringComparison.OrdinalIgnoreCase)) return "MacOS";
-        if (platform.Equals("Android", StringComparison.OrdinalIgnoreCase)) return "Android";
-        if (platform.Equals("iOS", StringComparison.OrdinalIgnoreCase)) return "iOS";
-        if (platform.Equals("Linux", StringComparison.OrdinalIgnoreCase)) return "Linux";
-        if (platform.Equals("Chrome OS", StringComparison.OrdinalIgnoreCase)) return "Chrome OS";
-        if (platform.Equals("Chromium OS", StringComparison.OrdinalIgnoreCase)) return "Chrome OS";
-        return platform;
+        if (platform.Equals("Windows", StringComparison.OrdinalIgnoreCase)) return OsFamily.Windows;
+        if (platform.Equals("macOS", StringComparison.OrdinalIgnoreCase)) return OsFamily.MacOS;
+        if (platform.Equals("Android", StringComparison.OrdinalIgnoreCase)) return OsFamily.Android;
+        if (platform.Equals("iOS", StringComparison.OrdinalIgnoreCase)) return OsFamily.iOS;
+        if (platform.Equals("Linux", StringComparison.OrdinalIgnoreCase)) return OsFamily.Linux;
+        if (platform.Equals("Chrome OS", StringComparison.OrdinalIgnoreCase)) return OsFamily.ChromeOS;
+        if (platform.Equals("Chromium OS", StringComparison.OrdinalIgnoreCase)) return OsFamily.ChromeOS;
+        return OsFamily.Unknown;
     }
 
     private static ReadOnlySpan<char> StripQuotes(ReadOnlySpan<char> value)

@@ -13,8 +13,8 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Chrome"));
-        Assert.True(result.OsFamily.SequenceEqual("Windows"));
-        Assert.Equal("Desktop", result.DeviceType.ToString());
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
         Assert.Equal("Browser", result.ClientType.ToString());
         Assert.False(result.IsMobile);
         Assert.False(result.IsWebView);
@@ -27,7 +27,7 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Safari"));
-        Assert.True(result.OsFamily.SequenceEqual("iOS"));
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
         Assert.Equal(17, result.OsMajor);
         Assert.Equal(1, result.OsMinor);
         Assert.Equal(2, result.OsPatch);
@@ -41,7 +41,7 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Edge"));
-        Assert.True(result.OsFamily.SequenceEqual("Windows"));
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
     }
 
     [Fact]
@@ -51,8 +51,8 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Firefox"));
-        Assert.True(result.OsFamily.SequenceEqual("Linux"));
-        Assert.Equal("Desktop", result.DeviceType.ToString());
+        Assert.Equal(OsFamily.Linux, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
     }
 
     [Fact]
@@ -62,7 +62,7 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Chrome"));
-        Assert.True(result.OsFamily.SequenceEqual("Android"));
+        Assert.Equal(OsFamily.Android, result.OsFamily);
         Assert.Equal(13, result.OsMajor);
         Assert.True(result.IsMobile);
     }
@@ -74,8 +74,8 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Safari"));
-        Assert.True(result.OsFamily.SequenceEqual("MacOS"));
-        Assert.Equal("Desktop", result.DeviceType.ToString());
+        Assert.Equal(OsFamily.MacOS, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Safari"));
-        Assert.True(result.OsFamily.SequenceEqual("iOS"));
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
         Assert.Equal(17, result.OsMajor);
         Assert.Equal(1, result.OsMinor);
     }
@@ -97,7 +97,7 @@ public class FullParseTests
 
         Assert.Equal("Browser", result.ClientType.ToString());
         Assert.True(result.BrowserName.IsEmpty);
-        Assert.True(result.OsFamily.IsEmpty);
+        Assert.Equal(OsFamily.Unknown, result.OsFamily);
     }
 
     [Fact]
@@ -107,6 +107,6 @@ public class FullParseTests
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Opera"));
-        Assert.True(result.OsFamily.SequenceEqual("Windows"));
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
     }
 }

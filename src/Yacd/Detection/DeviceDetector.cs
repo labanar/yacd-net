@@ -1,3 +1,4 @@
+using Yacd;
 using Yacd.Lookups;
 using Yacd.Tokenization;
 
@@ -8,7 +9,7 @@ internal ref struct DeviceDetector
     private ReadOnlySpan<char> _brand;
     private ReadOnlySpan<char> _model;
     private ReadOnlySpan<char> _name;
-    private ReadOnlySpan<char> _type;
+    private DeviceType _type;
 
     // Called for each semicolon-delimited comment token
     public void ProcessToken(ReadOnlySpan<char> token)
@@ -19,7 +20,7 @@ internal ref struct DeviceDetector
         if (token.StartsWith("PlayStation", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Sony";
-            _type = "Console";
+            _type = DeviceType.Console;
             // Extract model: "PlayStation 5/10.00" → "PlayStation 5", "PlayStation 4" → "PlayStation 4"
             var slash = token.IndexOf('/');
             _name = slash >= 0 ? token[..slash] : token;
@@ -28,14 +29,14 @@ internal ref struct DeviceDetector
         if (token.StartsWith("Xbox", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Microsoft";
-            _type = "Console";
+            _type = DeviceType.Console;
             _name = token; // "Xbox One", "Xbox Series X", etc.
             return;
         }
         if (token.StartsWith("Nintendo", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Nintendo";
-            _type = "Console";
+            _type = DeviceType.Console;
             // "Nintendo Switch" → keep full token, trim sub-parts like "; WifiWebAuthApplet"
             _name = token;
             return;
@@ -45,21 +46,21 @@ internal ref struct DeviceDetector
         if (token.Equals("SMART-TV", StringComparison.OrdinalIgnoreCase) ||
             token.Equals("SmartTV", StringComparison.OrdinalIgnoreCase))
         {
-            if (_type.Length == 0) _type = "TV";
+            if (_type == DeviceType.Unknown) _type = DeviceType.TV;
             return;
         }
         if (token.Contains("BRAVIA", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Sony";
             _name = token;
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
         if (token.Contains("SHIELD Android TV", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Nvidia";
             _name = "Shield Android TV";
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
         // Fire TV devices: model codes starting with AFT (AFTS, AFTT, AFTMM, AFTB, etc.)
@@ -69,7 +70,7 @@ internal ref struct DeviceDetector
             _brand = "Amazon";
             _name = "Fire TV";
             _model = token;
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
 
@@ -78,7 +79,7 @@ internal ref struct DeviceDetector
         {
             _brand = "Samsung";
             _name = "Family Hub";
-            _type = "SmartAppliance";
+            _type = DeviceType.SmartAppliance;
             return;
         }
 
@@ -91,7 +92,7 @@ internal ref struct DeviceDetector
             _brand = androidEntry.Brand;
             _name = androidEntry.Name;
             _model = token;
-            _type = _name.Contains("Tab", StringComparison.OrdinalIgnoreCase) ? "Tablet" : "Smartphone";
+            _type = _name.Contains("Tab", StringComparison.OrdinalIgnoreCase) ? DeviceType.Tablet : DeviceType.Smartphone;
             return;
         }
 
@@ -101,7 +102,7 @@ internal ref struct DeviceDetector
             _brand = "Apple";
             _name = appleEntry.Name;
             _model = token;
-            _type = _name.Contains("pad", StringComparison.OrdinalIgnoreCase) ? "Tablet" : "Smartphone";
+            _type = _name.Contains("pad", StringComparison.OrdinalIgnoreCase) ? DeviceType.Tablet : DeviceType.Smartphone;
         }
     }
 
@@ -115,7 +116,7 @@ internal ref struct DeviceDetector
         {
             _brand = "Tesla";
             _name = "Tesla";
-            _type = "Car";
+            _type = DeviceType.Car;
             return;
         }
 
@@ -126,7 +127,7 @@ internal ref struct DeviceDetector
         {
             _brand = "Apple";
             _name = "Apple TV";
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
 
@@ -135,7 +136,7 @@ internal ref struct DeviceDetector
         {
             _brand = "Google";
             _name = "Chromecast";
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
 
@@ -144,7 +145,7 @@ internal ref struct DeviceDetector
         {
             _brand = "Roku";
             _name = "Roku";
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
 
@@ -153,14 +154,14 @@ internal ref struct DeviceDetector
         {
             _brand = "Vizio";
             _name = "SmartCast";
-            _type = "TV";
+            _type = DeviceType.TV;
             return;
         }
 
         // Samsung TV browser product: "SamsungBrowser" with "TV" in product chain
         if (product.Equals("TV", StringComparison.OrdinalIgnoreCase))
         {
-            if (_type.Length == 0) _type = "TV";
+            if (_type == DeviceType.Unknown) _type = DeviceType.TV;
             return;
         }
 
@@ -168,17 +169,17 @@ internal ref struct DeviceDetector
         if (product.StartsWith("NintendoBrowser", StringComparison.OrdinalIgnoreCase))
         {
             if (_brand.Length == 0) _brand = "Nintendo";
-            if (_type.Length == 0) _type = "Console";
+            if (_type == DeviceType.Unknown) _type = DeviceType.Console;
             return;
         }
 
         // Silk browser on Fire TV (if not already detected via AFT* token)
         if (product.StartsWith("Silk", StringComparison.OrdinalIgnoreCase))
         {
-            if (_type.Length == 0 || _type.SequenceEqual("TV"))
+            if (_type == DeviceType.Unknown || _type == DeviceType.TV)
             {
                 if (_brand.Length == 0) _brand = "Amazon";
-                if (_type.Length == 0) _type = "TV";
+                if (_type == DeviceType.Unknown) _type = DeviceType.TV;
             }
             return;
         }
@@ -202,15 +203,15 @@ internal ref struct DeviceDetector
                 _name = appleEntry.Name;
                 _model = deviceModel;
                 _brand = "Apple";
-                _type = _name.Contains("pad", StringComparison.OrdinalIgnoreCase) ? "Tablet" : "Smartphone";
+                _type = _name.Contains("pad", StringComparison.OrdinalIgnoreCase) ? DeviceType.Tablet : DeviceType.Smartphone;
             }
         }
     }
 
     // Set device type from OS detection if not yet set
-    public void SetTypeFromOs(ReadOnlySpan<char> osDeviceType)
+    public void SetTypeFromOs(DeviceType osDeviceType)
     {
-        if (_type.Length == 0 && osDeviceType.Length > 0)
+        if (_type == DeviceType.Unknown && osDeviceType != DeviceType.Unknown)
             _type = osDeviceType;
     }
 
@@ -223,20 +224,20 @@ internal ref struct DeviceDetector
         {
             _brand = "Apple";
             if (_name.Length == 0) _name = "iPhone";
-            if (_type.Length == 0) _type = "Smartphone";
+            if (_type == DeviceType.Unknown) _type = DeviceType.Smartphone;
         }
         else if (iosIdentifier.Equals("iPad", StringComparison.OrdinalIgnoreCase))
         {
             _brand = "Apple";
             if (_name.Length == 0) _name = "iPad";
-            if (_type.Length == 0) _type = "Tablet";
+            if (_type == DeviceType.Unknown) _type = DeviceType.Tablet;
         }
     }
 
     public void SetDefaultAndroidType(bool isMobile)
     {
-        if (_type.Length == 0)
-            _type = isMobile ? "Smartphone" : "Tablet";
+        if (_type == DeviceType.Unknown)
+            _type = isMobile ? DeviceType.Smartphone : DeviceType.Tablet;
     }
 
     public void SetMacBrand()
@@ -245,7 +246,7 @@ internal ref struct DeviceDetector
             _brand = "Apple";
     }
 
-    public readonly void Resolve(out ReadOnlySpan<char> brand, out ReadOnlySpan<char> model, out ReadOnlySpan<char> name, out ReadOnlySpan<char> type)
+    public readonly void Resolve(out ReadOnlySpan<char> brand, out ReadOnlySpan<char> model, out ReadOnlySpan<char> name, out DeviceType type)
     {
         brand = _brand;
         model = _model;

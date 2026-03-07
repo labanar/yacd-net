@@ -30,7 +30,7 @@ public class ClientHintsTests
         var result = _parser.Parse(ReducedAndroidUa, hints);
 
         Assert.Equal("Chrome", result.BrowserName.ToString());
-        Assert.Equal("Android", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Android, result.OsFamily);
         Assert.Equal(14, result.OsMajor);
         Assert.Equal(0, result.OsMinor);
         Assert.True(result.IsMobile);
@@ -53,11 +53,11 @@ public class ClientHintsTests
         var result = _parser.Parse(ReducedWindowsUa, hints);
 
         Assert.Equal("Edge", result.BrowserName.ToString());
-        Assert.Equal("Windows", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
         // CH platform version 15 → Windows 11
         Assert.Equal(11, result.OsMajor);
         Assert.False(result.IsMobile);
-        Assert.Equal("Desktop", result.DeviceType.ToString());
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class ClientHintsTests
 
         var result = _parser.Parse(ReducedWindowsUa, hints);
 
-        Assert.Equal("Windows", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
         // CH platform version 1-12 → Windows 10
         Assert.Equal(10, result.OsMajor);
     }
@@ -109,7 +109,7 @@ public class ClientHintsTests
 
         var result = _parser.Parse(ReducedMacUa, hints);
 
-        Assert.Equal("MacOS", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.MacOS, result.OsFamily);
         // Real macOS version from CH, not the frozen 10.15.7
         Assert.Equal(14, result.OsMajor);
         Assert.Equal(2, result.OsMinor);
@@ -123,7 +123,7 @@ public class ClientHintsTests
         var result = _parser.Parse(ReducedAndroidUa);
 
         Assert.Equal("Chrome", result.BrowserName.ToString());
-        Assert.Equal("Android", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Android, result.OsFamily);
         Assert.Equal(10, result.OsMajor);
         Assert.True(result.IsMobile);
     }
@@ -136,7 +136,7 @@ public class ClientHintsTests
 
         // Same as without hints
         Assert.Equal("Chrome", result.BrowserName.ToString());
-        Assert.Equal("Windows", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Windows, result.OsFamily);
         Assert.Equal(10, result.OsMajor);
     }
 
@@ -169,7 +169,7 @@ public class ClientHintsTests
         var result = _parser.Parse(ReducedWindowsUa, hints);
 
         Assert.True(result.IsMobile);
-        Assert.Equal("Android", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Android, result.OsFamily);
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public class ClientHintsTests
 
         var result = _parser.Parse(ReducedWindowsUa, hints);
 
-        Assert.Equal("Linux", result.OsFamily.ToString());
+        Assert.Equal(OsFamily.Linux, result.OsFamily);
     }
 
     [Fact]

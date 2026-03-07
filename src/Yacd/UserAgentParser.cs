@@ -49,7 +49,7 @@ public sealed class UserAgentParser : IUserAgentParser
         os.Resolve(out var osFamily, out var osMajor, out var osMinor, out var osPatch);
 
         // Apply Edge OS override if OS wasn't detected from tokens
-        if (osFamily.Length == 0 && browser.EdgeOsOverride.Length > 0)
+        if (osFamily == OsFamily.Unknown && browser.EdgeOsOverride != OsFamily.Unknown)
             osFamily = browser.EdgeOsOverride;
 
         // Set device info from OS hints (iPhone/iPad → Apple brand + type, Macintosh → Apple brand)
@@ -61,7 +61,7 @@ public sealed class UserAgentParser : IUserAgentParser
         client.Resolve(out var clientType, out var isMobile, out var isWebView);
 
         // Default device type for Android when model not in lookup
-        if (osFamily.SequenceEqual("Android"))
+        if (osFamily == OsFamily.Android)
             device.SetDefaultAndroidType(isMobile);
 
         device.Resolve(out var deviceBrand, out var deviceModel, out var deviceName, out var deviceType);
