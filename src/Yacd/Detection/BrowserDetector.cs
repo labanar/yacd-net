@@ -1,3 +1,4 @@
+using Yacd;
 using Yacd.Tokenization;
 
 namespace Yacd.Detection;
@@ -14,7 +15,7 @@ internal ref struct BrowserDetector
     private ReadOnlySpan<char> _chromiumName, _chromiumVersion;
 
     // Edge can override OS family
-    public ReadOnlySpan<char> EdgeOsOverride;
+    public OsFamily EdgeOsOverride;
 
     public void ProcessSegment(in UserAgentSegment segment)
     {
@@ -35,14 +36,14 @@ internal ref struct BrowserDetector
             {
                 _edgeName = product;
                 _edgeVersion = version;
-                EdgeOsOverride = "iOS";
+                EdgeOsOverride = OsFamily.iOS;
                 return;
             }
             if (product.Equals("EdgA", StringComparison.OrdinalIgnoreCase))
             {
                 _edgeName = product;
                 _edgeVersion = version;
-                EdgeOsOverride = "Android";
+                EdgeOsOverride = OsFamily.Android;
                 return;
             }
         }

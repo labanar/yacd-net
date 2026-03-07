@@ -60,7 +60,7 @@ public class TopUserAgentsTests
         {
             total++;
             var result = _parser.Parse(ua);
-            if (!result.OsFamily.IsEmpty)
+            if (result.OsFamily != OsFamily.Unknown)
                 detected++;
             else
                 _output.WriteLine($"NO OS: {ua[..Math.Min(120, ua.Length)]}");
@@ -214,13 +214,13 @@ public class TopUserAgentsTests
                 continue;
 
             var result = _parser.Parse(ua);
-            if (result.OsFamily.SequenceEqual("Windows"))
+            if (result.OsFamily == OsFamily.Windows)
                 passed++;
             else
             {
                 failed++;
                 if (failed <= 5)
-                    _output.WriteLine($"EXPECTED Windows: got={new string(result.OsFamily)} UA={ua[..Math.Min(120, ua.Length)]}");
+                    _output.WriteLine($"EXPECTED Windows: got={result.OsFamily} UA={ua[..Math.Min(120, ua.Length)]}");
             }
         }
 
@@ -241,13 +241,13 @@ public class TopUserAgentsTests
                 continue;
 
             var result = _parser.Parse(ua);
-            if (result.OsFamily.SequenceEqual("MacOS"))
+            if (result.OsFamily == OsFamily.MacOS)
                 passed++;
             else
             {
                 failed++;
                 if (failed <= 5)
-                    _output.WriteLine($"EXPECTED MacOS: got={new string(result.OsFamily)} UA={ua[..Math.Min(120, ua.Length)]}");
+                    _output.WriteLine($"EXPECTED MacOS: got={result.OsFamily} UA={ua[..Math.Min(120, ua.Length)]}");
             }
         }
 
@@ -265,13 +265,13 @@ public class TopUserAgentsTests
                 continue;
 
             var result = _parser.Parse(ua);
-            if (result.OsFamily.SequenceEqual("Android"))
+            if (result.OsFamily == OsFamily.Android)
                 passed++;
             else
             {
                 failed++;
                 if (failed <= 5)
-                    _output.WriteLine($"EXPECTED Android: got={new string(result.OsFamily)} UA={ua[..Math.Min(120, ua.Length)]}");
+                    _output.WriteLine($"EXPECTED Android: got={result.OsFamily} UA={ua[..Math.Min(120, ua.Length)]}");
             }
         }
 
@@ -289,13 +289,13 @@ public class TopUserAgentsTests
                 continue;
 
             var result = _parser.Parse(ua);
-            if (result.OsFamily.SequenceEqual("iOS"))
+            if (result.OsFamily == OsFamily.iOS)
                 passed++;
             else
             {
                 failed++;
                 if (failed <= 5)
-                    _output.WriteLine($"EXPECTED iOS: got={new string(result.OsFamily)} UA={ua[..Math.Min(120, ua.Length)]}");
+                    _output.WriteLine($"EXPECTED iOS: got={result.OsFamily} UA={ua[..Math.Min(120, ua.Length)]}");
             }
         }
 
@@ -370,7 +370,7 @@ public class TopUserAgentsTests
             var result = _parser.Parse(ua);
 
             if (!result.BrowserName.IsEmpty) browserDetected++;
-            if (!result.OsFamily.IsEmpty) osDetected++;
+            if (result.OsFamily != OsFamily.Unknown) osDetected++;
 
             bool hasMobileToken = ua.Contains(" Mobile") && !ua.Contains("Macintosh") && !ua.Contains("Windows NT");
             bool isDesktop = (ua.Contains("Windows NT") || ua.Contains("Macintosh") || ua.Contains("X11;")) &&

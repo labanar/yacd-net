@@ -1,3 +1,4 @@
+using Yacd;
 using Yacd.Helpers;
 
 namespace Yacd.Detection;
@@ -15,7 +16,7 @@ internal ref struct OsDetector
     private int _major, _minor, _patch;
     private bool _versionParsed;
 
-    public ReadOnlySpan<char> DeviceType; // set by OS detection (Desktop for Windows/Mac/Linux)
+    public DeviceType DeviceType; // set by OS detection (Desktop for Windows/Mac/Linux)
     public ReadOnlySpan<char> IosId => _iosId;  // "iPhone" or "iPad" for device hints
     public ReadOnlySpan<char> MacId => _macId;  // "Macintosh" for brand hints
 
@@ -32,7 +33,7 @@ internal ref struct OsDetector
         if (_tizenId.Length == 0 && token.StartsWith("Tizen", StringComparison.OrdinalIgnoreCase))
         {
             _tizenId = token;
-            DeviceType = "TV";
+            DeviceType = DeviceType.TV;
             // Parse version from "Tizen 7.0"
             if (!_versionParsed && token.Length > 5)
             {
@@ -52,7 +53,7 @@ internal ref struct OsDetector
              token.StartsWith("webOS", StringComparison.OrdinalIgnoreCase)))
         {
             _webosId = token;
-            DeviceType = "TV";
+            DeviceType = DeviceType.TV;
             return true;
         }
 
@@ -60,7 +61,7 @@ internal ref struct OsDetector
         if (_chromeosId.Length == 0 && token.StartsWith("CrOS", StringComparison.OrdinalIgnoreCase))
         {
             _chromeosId = token;
-            DeviceType = "Desktop";
+            DeviceType = DeviceType.Desktop;
             return true;
         }
 
@@ -75,7 +76,7 @@ internal ref struct OsDetector
             if (_windowsId.Length == 0)
             {
                 _windowsId = token;
-                DeviceType = "Desktop";
+                DeviceType = DeviceType.Desktop;
             }
             // Parse "Windows NT 10.0" even if Windows was already identified (handles "Windows; U; Windows NT 10.0")
             if (!_versionParsed)
@@ -109,7 +110,7 @@ internal ref struct OsDetector
         if (_windowsId.Length == 0 && token.Equals("Win64", StringComparison.OrdinalIgnoreCase))
         {
             _windowsId = token;
-            DeviceType = "Desktop";
+            DeviceType = DeviceType.Desktop;
             return true;
         }
 
@@ -118,8 +119,8 @@ internal ref struct OsDetector
         {
             _linuxId = token;
             // Only set Desktop if a more specific type (TV, etc.) hasn't been set by Tizen/webOS
-            if (DeviceType.Length == 0)
-                DeviceType = "Desktop";
+            if (DeviceType == DeviceType.Unknown)
+                DeviceType = DeviceType.Desktop;
             return true;
         }
 
@@ -127,7 +128,7 @@ internal ref struct OsDetector
         if (_macId.Length == 0 && token.Equals("Macintosh", StringComparison.OrdinalIgnoreCase))
         {
             _macId = token;
-            DeviceType = "Desktop";
+            DeviceType = DeviceType.Desktop;
             return true;
         }
 
@@ -151,7 +152,7 @@ internal ref struct OsDetector
             _androidId = token;
             // Android overrides Linux Desktop — Android devices are not desktops
             if (_linuxId.Length > 0)
-                DeviceType = default;
+                DeviceType = DeviceType.Unknown;
             // Parse version from remainder: "Android 13.0.1" -> "13.0.1"
             var versionPart = token.Length > 7 ? token[7..].TrimStart() : default;
             if (versionPart.Length > 0 && VersionParser.IsVersionString(versionPart, '.'))
@@ -201,7 +202,7 @@ internal ref struct OsDetector
         return false;
     }
 
-    public readonly void Resolve(out ReadOnlySpan<char> family, out int major, out int minor, out int patch)
+    public readonly void Resolve(out OsFamily family, out int major, out int minor, out int patch)
     {
         bool isWindows = _windowsId.Length > 0;
         bool isTizen = _tizenId.Length > 0;
@@ -212,15 +213,15 @@ internal ref struct OsDetector
         bool isAndroid = _androidId.Length > 0;
         bool isLinux = _linuxId.Length > 0 && _macId.Length == 0 && _windowsId.Length == 0;
 
-        family = isTizen ? "Tizen" :
-                 isWebos ? "webOS" :
-                 isWindows ? "Windows" :
-                 isChromeOs ? "ChromeOS" :
-                 isMac ? "MacOS" :
-                 isIos ? "iOS" :
-                 isAndroid ? "Android" :
-                 isLinux ? "Linux" :
-                 default;
+        family = isTizen ? OsFamily.Tizen :
+                 isWebos ? OsFamily.WebOS :
+                 isWindows ? OsFamily.Windows :
+                 isChromeOs ? OsFamily.ChromeOS :
+                 isMac ? OsFamily.MacOS :
+                 isIos ? OsFamily.iOS :
+                 isAndroid ? OsFamily.Android :
+                 isLinux ? OsFamily.Linux :
+                 OsFamily.Unknown;
 
         major = _major;
         minor = _minor;
