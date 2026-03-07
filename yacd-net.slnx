@@ -10,4 +10,7 @@
   <Folder Name="/benchmarks/">
     <Project Path="benchmarks/Yacd.Benchmarks/Yacd.Benchmarks.csproj" />
   </Folder>
+  <Folder Name="/examples/">
+    <Project Path="examples/Yacd.Example.WebApi/Yacd.Example.WebApi.csproj" />
+  </Folder>
 </Solution>

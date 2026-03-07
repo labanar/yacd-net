@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yacd Device Detection Comparison</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+            padding: 2rem;
+            line-height: 1.5;
+        }
+
+        .container { max-width: 960px; margin: 0 auto; }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+            color: #664d03;
+        }
+
+        .raw-data {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.8125rem;
+        }
+
+        .raw-data h2 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .raw-data pre {
+            white-space: pre-wrap;
+            word-break: break-all;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8125rem;
+        }
+
+        .actions { margin-bottom: 1.5rem; }
+
+        button {
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 0.5rem 1.25rem;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        button:hover { background: #0b5ed7; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid #dee2e6;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 0.625rem 1rem;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.875rem;
+        }
+
+        th { background: #f8f9fa; font-weight: 600; }
+
+        tr:last-child td { border-bottom: none; }
+
+        .diff { background: #d1ecf1; }
+
+        .loading { color: #6c757d; font-style: italic; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Yacd Device Detection Comparison</h1>
+
+        <div class="note">
+            <strong>Note:</strong> Client Hints may not be available on the first page load.
+            The server sets the <code>Accept-CH</code> header in the response, so the browser
+            will send Client Hints on subsequent requests. <strong>Refresh the page</strong> to
+            see the difference.
+        </div>
+
+        <div class="actions">
+            <button id="refreshBtn" onclick="detect()">Refresh Detection</button>
+        </div>
+
+        <div id="rawData" class="raw-data" style="display:none;">
+            <h2>User-Agent</h2>
+            <pre id="rawUa"></pre>
+            <h2 style="margin-top:0.75rem;">Client Hints Headers</h2>
+            <pre id="rawHints"></pre>
+        </div>
+
+        <div id="status" class="loading">Loading detection results...</div>
+        <table id="results" style="display:none;">
+            <thead>
+                <tr>
+                    <th>Property</th>
+                    <th>UA Only</th>
+                    <th>With Client Hints</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const properties = [
+            "browserName", "browserVersion",
+            "osFamily", "osMajor", "osMinor", "osPatch",
+            "deviceBrand", "deviceName", "deviceModel", "deviceType",
+            "clientType", "isMobile", "isWebView"
+        ];
+
+        const labels = {
+            browserName: "BrowserName",
+            browserVersion: "BrowserVersion",
+            osFamily: "OsFamily",
+            osMajor: "OsMajor",
+            osMinor: "OsMinor",
+            osPatch: "OsPatch",
+            deviceBrand: "DeviceBrand",
+            deviceName: "DeviceName",
+            deviceModel: "DeviceModel",
+            deviceType: "DeviceType",
+            clientType: "ClientType",
+            isMobile: "IsMobile",
+            isWebView: "IsWebView"
+        };
+
+        async function detect() {
+            const status = document.getElementById("status");
+            const table = document.getElementById("results");
+            const rawData = document.getElementById("rawData");
+
+            status.textContent = "Loading detection results...";
+            status.className = "loading";
+            status.style.display = "";
+            table.style.display = "none";
+            rawData.style.display = "none";
+
+            try {
+                const res = await fetch("/api/detect");
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+
+                // Show raw data
+                document.getElementById("rawUa").textContent = data.userAgent || "(empty)";
+                const hints = data.clientHints;
+                const hintLines = [
+                    `Sec-CH-UA: ${hints.secChUa || "(not sent)"}`,
+                    `Sec-CH-UA-Full-Version-List: ${hints.secChUaFullVersionList || "(not sent)"}`,
+                    `Sec-CH-UA-Mobile: ${hints.secChUaMobile || "(not sent)"}`,
+                    `Sec-CH-UA-Platform: ${hints.secChUaPlatform || "(not sent)"}`,
+                    `Sec-CH-UA-Platform-Version: ${hints.secChUaPlatformVersion || "(not sent)"}`,
+                    `Sec-CH-UA-Model: ${hints.secChUaModel || "(not sent)"}`
+                ];
+                document.getElementById("rawHints").textContent = hintLines.join("\n");
+                rawData.style.display = "";
+
+                // Build comparison table
+                const tbody = document.getElementById("tbody");
+                tbody.innerHTML = "";
+
+                for (const prop of properties) {
+                    const uaVal = String(data.uaOnly[prop] ?? "");
+                    const chVal = String(data.withClientHints[prop] ?? "");
+                    const isDiff = uaVal !== chVal;
+
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `<td>${labels[prop]}</td>`
+                        + `<td class="${isDiff ? "diff" : ""}">${esc(uaVal)}</td>`
+                        + `<td class="${isDiff ? "diff" : ""}">${esc(chVal)}</td>`;
+                    tbody.appendChild(tr);
+                }
+
+                status.style.display = "none";
+                table.style.display = "";
+            } catch (e) {
+                status.textContent = "Error: " + e.message;
+                status.className = "error";
+            }
+        }
+
+        function esc(s) {
+            const d = document.createElement("div");
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        detect();
+    </script>
+</body>
+</html>
