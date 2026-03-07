@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Yacd.Example.WebApi</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Yacd\Yacd.csproj" />
+    <ProjectReference Include="..\..\src\Yacd.AspNetCore\Yacd.AspNetCore.csproj" />
+  </ItemGroup>
+
+</Project>
