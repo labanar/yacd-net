@@ -42,6 +42,7 @@ public sealed class UserAgentParser : IUserAgentParser
                 client.ProcessToken(token);
             }
 
+            os.ProcessSegment(in segment);
             device.ProcessSegment(in segment);
         }
 

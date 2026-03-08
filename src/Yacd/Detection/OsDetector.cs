@@ -1,5 +1,6 @@
 using Yacd;
 using Yacd.Helpers;
+using Yacd.Tokenization;
 
 namespace Yacd.Detection;
 
@@ -15,9 +16,12 @@ internal ref struct OsDetector
     private ReadOnlySpan<char> _chromeosId;
     private int _major, _minor, _patch;
     private bool _versionParsed;
+    private bool _safariVersionParsed;
+    private int _safariMajor, _safariMinor, _safariPatch;
+    private bool _forceIpad;
 
     public DeviceType DeviceType; // set by OS detection (Desktop for Windows/Mac/Linux)
-    public ReadOnlySpan<char> IosId => _iosId;  // "iPhone" or "iPad" for device hints
+    public ReadOnlySpan<char> IosId => _forceIpad ? "iPad" : _iosId;  // "iPhone" or "iPad" for device hints
     public ReadOnlySpan<char> MacId => _macId;  // "Macintosh" for brand hints
 
     // Returns true if the token was consumed as an OS/platform identifier (callers should skip device lookup)
@@ -202,6 +206,35 @@ internal ref struct OsDetector
         return false;
     }
 
+    public void ProcessSegment(in UserAgentSegment segment)
+    {
+        // Safari's Version/x.y carries iPadOS for modern iPad UAs.
+        if (segment.Product.Equals("Version", StringComparison.OrdinalIgnoreCase))
+        {
+            var version = segment.Version;
+            if (version.Length > 0 && VersionParser.IsVersionString(version, '.'))
+            {
+                VersionParser.Parse(version, '.', out _safariMajor, out _safariMinor, out _safariPatch);
+                _safariVersionParsed = true;
+            }
+        }
+
+        if (_forceIpad || !_safariVersionParsed || _safariMajor < 20)
+            return;
+
+        bool isExplicitIpad = _iosId.Equals("iPad", StringComparison.OrdinalIgnoreCase);
+        bool isMacStyleIpad = _macId.Length > 0;
+        bool isIphoneStyleIpad = _iosId.Equals("iPhone", StringComparison.OrdinalIgnoreCase)
+                              && _versionParsed
+                              && _major < _safariMajor;
+
+        if (isExplicitIpad || isMacStyleIpad || isIphoneStyleIpad)
+        {
+            _forceIpad = true;
+            DeviceType = DeviceType.Tablet;
+        }
+    }
+
     public readonly void Resolve(out OsFamily family, out int major, out int minor, out int patch)
     {
         bool isWindows = _windowsId.Length > 0;
@@ -209,7 +242,8 @@ internal ref struct OsDetector
         bool isWebos = _webosId.Length > 0;
         bool isChromeOs = _chromeosId.Length > 0;
         bool isMac = _macId.Length > 0 && _windowsId.Length == 0;
-        bool isIos = _iosId.Length > 0;
+        bool isIpad = _forceIpad || _iosId.Equals("iPad", StringComparison.OrdinalIgnoreCase);
+        bool isIos = _iosId.Length > 0 && !isIpad;
         bool isAndroid = _androidId.Length > 0;
         bool isLinux = _linuxId.Length > 0 && _macId.Length == 0 && _windowsId.Length == 0;
 
@@ -217,11 +251,20 @@ internal ref struct OsDetector
                  isWebos ? OsFamily.WebOS :
                  isWindows ? OsFamily.Windows :
                  isChromeOs ? OsFamily.ChromeOS :
+                 isIpad ? OsFamily.iPadOS :
                  isMac ? OsFamily.MacOS :
                  isIos ? OsFamily.iOS :
                  isAndroid ? OsFamily.Android :
                  isLinux ? OsFamily.Linux :
                  OsFamily.Unknown;
+
+        if (isIpad && _safariVersionParsed)
+        {
+            major = _safariMajor;
+            minor = _safariMinor;
+            patch = _safariPatch;
+            return;
+        }
 
         major = _major;
         minor = _minor;

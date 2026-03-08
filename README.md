@@ -25,7 +25,7 @@ var info = parser.Parse(ua);
 // info is a zero-allocation readonly ref struct
 Console.WriteLine(info.BrowserName);    // Safari
 Console.WriteLine(info.BrowserVersion); // 17.1
-Console.WriteLine(info.OsFamily);       // iOS
+Console.WriteLine(info.OsFamily);       // iOS (iPhone) / iPadOS (iPad)
 Console.WriteLine(info.DeviceBrand);    // Apple
 Console.WriteLine(info.DeviceModel);    // iPhone
 Console.WriteLine(info.IsMobile);       // True
@@ -92,7 +92,7 @@ UserAgentResult result = UserAgentResult.Create(info);
 |---|---|---|
 | `BrowserName` | `ReadOnlySpan<char>` | Chrome, Safari, Firefox, Edge, Opera |
 | `BrowserVersion` | `ReadOnlySpan<char>` | 120.0.0.0, 17.1 |
-| `OsFamily` | `ReadOnlySpan<char>` | Windows, iOS, Android, macOS, Linux |
+| `OsFamily` | `ReadOnlySpan<char>` | Windows, iPadOS, iOS, Android, macOS, Linux |
 | `OsMajor/Minor/Patch` | `int` | 10, 15, 7 |
 | `DeviceBrand` | `ReadOnlySpan<char>` | Apple, Samsung, Google, Huawei |
 | `DeviceName` | `ReadOnlySpan<char>` | iPhone, Galaxy S24 Ultra, Pixel 8 Pro |

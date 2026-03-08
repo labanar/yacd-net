@@ -158,6 +158,36 @@ public class DeviceCategoryTests
         Assert.Equal(DeviceType.Desktop, result.DeviceType);
     }
 
+    [Fact]
+    public void RealMacSafariRemainsDesktopMacOs()
+    {
+        var ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.MacOS, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
+    }
+
+    [Fact]
+    public void RealMacChromeRemainsDesktopMacOs()
+    {
+        var ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_4_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Safari/537.36";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.MacOS, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
+    }
+
+    [Fact]
+    public void RealMacFirefoxRemainsDesktopMacOs()
+    {
+        var ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14.4; rv:132.0) Gecko/20100101 Firefox/132.0";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.MacOS, result.OsFamily);
+        Assert.Equal(DeviceType.Desktop, result.DeviceType);
+    }
+
     // --- Cars ---
 
     [Fact]
