@@ -16,6 +16,7 @@ app.UseStaticFiles();
 
 app.MapGet("/", () => Results.Redirect("/index.html"));
 
+//Note: Safari and Firefox do not support client hints. Client hints will only be supplied in secure contexts (https)
 app.MapGet("/api/detect", (HttpContext context) =>
 {
     var headers = context.Request.Headers;
@@ -46,10 +47,6 @@ app.MapGet("/api/detect", (HttpContext context) =>
 
     var withHintsInfo = UserAgentParser.Instance.Parse(ua, hints);
     var withClientHints = UserAgentResult.Create(withHintsInfo);
-
-    // Set Accept-CH header to request Client Hints from the browser
-    context.Response.Headers["Accept-CH"] =
-        "Sec-CH-UA, Sec-CH-UA-Full-Version-List, Sec-CH-UA-Mobile, Sec-CH-UA-Platform, Sec-CH-UA-Platform-Version, Sec-CH-UA-Model";
 
     return Results.Json(new
     {
