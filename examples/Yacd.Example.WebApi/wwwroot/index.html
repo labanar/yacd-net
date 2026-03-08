@@ -93,6 +93,61 @@
 
         .diff { background: #d1ecf1; }
 
+        .manual-ua {
+            background: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .manual-ua h2 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .manual-ua-row {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .manual-ua-row input {
+            flex: 1;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.875rem;
+            font-family: inherit;
+        }
+
+        .manual-ua-row input:focus {
+            outline: none;
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.15);
+        }
+
+        .btn-clear {
+            background: none;
+            border: none;
+            color: #6c757d;
+            font-size: 0.8125rem;
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            text-decoration: underline;
+        }
+
+        .btn-clear:hover { color: #495057; background: none; }
+
+        .manual-ua-hint {
+            font-size: 0.8125rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+            font-style: italic;
+            display: none;
+        }
+
         .loading { color: #6c757d; font-style: italic; }
         .error { color: #dc3545; }
     </style>
@@ -106,6 +161,16 @@
             The server sets the <code>Accept-CH</code> header in the response, so the browser
             will send Client Hints on subsequent requests. <strong>Refresh the page</strong> to
             see the difference.
+        </div>
+
+        <div class="manual-ua">
+            <h2>Manual User-Agent Input</h2>
+            <div class="manual-ua-row">
+                <input type="text" id="manualUa" placeholder="Paste a User-Agent string here...">
+                <button onclick="detect()">Detect</button>
+                <button class="btn-clear" onclick="clearManualUa()">Clear</button>
+            </div>
+            <div id="manualUaHint" class="manual-ua-hint">Using manual User-Agent — Client Hints are not available</div>
         </div>
 
         <div class="actions">
@@ -156,10 +221,20 @@
             isWebView: "IsWebView"
         };
 
+        function clearManualUa() {
+            document.getElementById("manualUa").value = "";
+            document.getElementById("manualUaHint").style.display = "none";
+            detect();
+        }
+
         async function detect() {
             const status = document.getElementById("status");
             const table = document.getElementById("results");
             const rawData = document.getElementById("rawData");
+            const manualUa = document.getElementById("manualUa").value.trim();
+            const hint = document.getElementById("manualUaHint");
+
+            hint.style.display = manualUa ? "" : "none";
 
             status.textContent = "Loading detection results...";
             status.className = "loading";
@@ -168,7 +243,10 @@
             rawData.style.display = "none";
 
             try {
-                const res = await fetch("/api/detect");
+                const url = manualUa
+                    ? "/api/detect?ua=" + encodeURIComponent(manualUa)
+                    : "/api/detect";
+                const res = await fetch(url);
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 const data = await res.json();
 
