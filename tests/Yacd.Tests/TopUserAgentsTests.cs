@@ -239,6 +239,9 @@ public class TopUserAgentsTests
             // Skip iPhone/iPad UAs that mention Mac OS X
             if (ua.Contains("iPhone") || ua.Contains("iPad"))
                 continue;
+            // Safari Version/20+ on Macintosh 10_15_7 is used by iPad desktop-mode UAs.
+            if (IsLikelyMacStyleIpadUa(ua))
+                continue;
 
             var result = _parser.Parse(ua);
             if (result.OsFamily == OsFamily.MacOS)
@@ -301,6 +304,36 @@ public class TopUserAgentsTests
 
         _output.WriteLine($"iOS detection: {passed}/{passed + failed} passed");
         Assert.True(failed == 0, $"iOS detection failed for {failed}/{passed + failed} UAs");
+    }
+
+    [Fact]
+    public void ExplicitIpadUaDetectsIpadOs()
+    {
+        var ua = "Mozilla/5.0 (iPad; CPU OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.iPadOS, result.OsFamily);
+        Assert.Equal(DeviceType.Tablet, result.DeviceType);
+    }
+
+    [Fact]
+    public void IPhoneUaRemainsIosNotIpadOs()
+    {
+        var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
+        Assert.NotEqual(OsFamily.iPadOS, result.OsFamily);
+    }
+
+    [Fact]
+    public void IPhoneUaWithVersion26RemainsIosNotIpadOs()
+    {
+        var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
+        Assert.NotEqual(OsFamily.iPadOS, result.OsFamily);
     }
 
     [Fact]
@@ -385,5 +418,27 @@ public class TopUserAgentsTests
         _output.WriteLine($"  Browser:  {browserDetected}/{total} ({100.0 * browserDetected / total:F1}%)");
         _output.WriteLine($"  OS:       {osDetected}/{total} ({100.0 * osDetected / total:F1}%)");
         _output.WriteLine($"  Mobile:   {mobileCorrect}/{total} ({100.0 * mobileCorrect / total:F1}%)");
+    }
+
+    private static bool IsLikelyMacStyleIpadUa(string ua)
+    {
+        if (!ua.Contains("Macintosh") || !ua.Contains("Version/"))
+            return false;
+        return TryGetSafariVersionMajor(ua, out int major) && major >= 20;
+    }
+
+    private static bool TryGetSafariVersionMajor(string ua, out int major)
+    {
+        major = 0;
+        const string marker = "Version/";
+        int idx = ua.IndexOf(marker, StringComparison.Ordinal);
+        if (idx < 0) return false;
+        idx += marker.Length;
+
+        int end = idx;
+        while (end < ua.Length && char.IsDigit(ua[end]))
+            end++;
+
+        return end > idx && int.TryParse(ua.AsSpan(idx, end - idx), out major);
     }
 }

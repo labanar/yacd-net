@@ -193,7 +193,17 @@ internal ref struct ClientHintsDetector
         // Platform: override OS family and version
         if (_platform.Length > 0)
         {
-            osFamily = MapPlatformToOsFamily(_platform);
+            if (_platform.Equals("iOS", StringComparison.OrdinalIgnoreCase) &&
+                (_model.StartsWith("iPad", StringComparison.OrdinalIgnoreCase) ||
+                 deviceModel.StartsWith("iPad", StringComparison.OrdinalIgnoreCase) ||
+                 osFamily == OsFamily.iPadOS))
+            {
+                osFamily = OsFamily.iPadOS;
+            }
+            else
+            {
+                osFamily = MapPlatformToOsFamily(_platform);
+            }
 
             if (_platformVersionParsed)
             {

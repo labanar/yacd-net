@@ -204,4 +204,40 @@ public class ClientHintsTests
         // Browser comes from UA fallback since no known brand in CH
         Assert.Equal("Chrome", result.BrowserName.ToString());
     }
+
+    [Fact]
+    public void IpadModelWithIosPlatform_MapsToIpadOs()
+    {
+        var hints = new ClientHints
+        {
+            Platform = "\"iOS\"",
+            PlatformVersion = "\"18.7.0\"",
+            Model = "\"iPad16,4\"",
+            Mobile = "?0",
+        };
+
+        var result = _parser.Parse(ReducedMacUa, hints);
+
+        Assert.Equal(OsFamily.iPadOS, result.OsFamily);
+        Assert.Equal(18, result.OsMajor);
+        Assert.Equal(7, result.OsMinor);
+        Assert.Equal(DeviceType.Tablet, result.DeviceType);
+    }
+
+    [Fact]
+    public void IosPlatformWithoutIpadSignals_RemainsIos()
+    {
+        var hints = new ClientHints
+        {
+            Platform = "\"iOS\"",
+            PlatformVersion = "\"18.7.0\"",
+            Model = "\"iPhone16,2\"",
+            Mobile = "?1",
+        };
+
+        var result = _parser.Parse(ReducedMacUa, hints);
+
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
+        Assert.NotEqual(OsFamily.iPadOS, result.OsFamily);
+    }
 }
