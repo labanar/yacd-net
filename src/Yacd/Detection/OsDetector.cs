@@ -224,11 +224,7 @@ internal ref struct OsDetector
 
         bool isExplicitIpad = _iosId.Equals("iPad", StringComparison.OrdinalIgnoreCase);
         bool isMacStyleIpad = _macId.Length > 0;
-        bool isIphoneStyleIpad = _iosId.Equals("iPhone", StringComparison.OrdinalIgnoreCase)
-                              && _versionParsed
-                              && _major < _safariMajor;
-
-        if (isExplicitIpad || isMacStyleIpad || isIphoneStyleIpad)
+        if (isExplicitIpad || isMacStyleIpad)
         {
             _forceIpad = true;
             DeviceType = DeviceType.Tablet;

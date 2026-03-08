@@ -290,8 +290,6 @@ public class TopUserAgentsTests
         {
             if (!ua.Contains("iPhone"))
                 continue;
-            if (IsLikelyIphoneStyleIpadUa(ua))
-                continue;
 
             var result = _parser.Parse(ua);
             if (result.OsFamily == OsFamily.iOS)
@@ -322,6 +320,16 @@ public class TopUserAgentsTests
     public void IPhoneUaRemainsIosNotIpadOs()
     {
         var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Mobile/15E148 Safari/604.1";
+        var result = _parser.Parse(ua);
+
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
+        Assert.NotEqual(OsFamily.iPadOS, result.OsFamily);
+    }
+
+    [Fact]
+    public void IPhoneUaWithVersion26RemainsIosNotIpadOs()
+    {
+        var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1";
         var result = _parser.Parse(ua);
 
         Assert.Equal(OsFamily.iOS, result.OsFamily);
@@ -415,13 +423,6 @@ public class TopUserAgentsTests
     private static bool IsLikelyMacStyleIpadUa(string ua)
     {
         if (!ua.Contains("Macintosh") || !ua.Contains("Version/"))
-            return false;
-        return TryGetSafariVersionMajor(ua, out int major) && major >= 20;
-    }
-
-    private static bool IsLikelyIphoneStyleIpadUa(string ua)
-    {
-        if (!ua.Contains("iPhone") || !ua.Contains("Version/"))
             return false;
         return TryGetSafariVersionMajor(ua, out int major) && major >= 20;
     }

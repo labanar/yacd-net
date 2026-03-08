@@ -120,17 +120,17 @@ public class FullParseTests
     }
 
     [Fact]
-    public void SafariOnIPadUsingIPhoneToken_UsesVersionTokenForIPadOsVersion()
+    public void SafariOnIPhoneWithHighVersionToken_RemainsIos()
     {
         var ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.2 Mobile/15E148 Safari/604.1";
         var result = _parser.Parse(ua);
 
         Assert.True(result.BrowserName.SequenceEqual("Safari"));
-        Assert.Equal(OsFamily.iPadOS, result.OsFamily);
-        Assert.Equal(26, result.OsMajor);
-        Assert.Equal(2, result.OsMinor);
+        Assert.Equal(OsFamily.iOS, result.OsFamily);
+        Assert.Equal(18, result.OsMajor);
+        Assert.Equal(7, result.OsMinor);
         Assert.Equal(0, result.OsPatch);
-        Assert.Equal(DeviceType.Tablet, result.DeviceType);
+        Assert.True(result.IsMobile);
     }
 
     [Fact]
