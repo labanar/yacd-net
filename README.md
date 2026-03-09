@@ -110,15 +110,15 @@ Compared against [DeviceDetector.NET](https://github.com/totpero/DeviceDetector.
 BenchmarkDotNet v0.14.0, Windows 11
 .NET 10.0.2, X64 RyuJIT AVX2
 
-| Method                          | Categories | Mean             | Ratio     | Allocated  |
-|-------------------------------- |----------- |-----------------:|----------:|-----------:|
-| Yacd_Single                     | Single     |          561.0 ns |      1.00 |          - |
-| DeviceDetectorNET_Single        | Single     |    7,915,908.6 ns | 14,112.76 |  5165556 B |
-| DeviceDetectorNET_Cached_Single | Single     |    8,267,446.1 ns | 14,739.49 |  5165345 B |
-|                                 |            |                   |           |            |
-| Yacd_Multi (10 UAs)             | Multi      |        5,810.9 ns |      1.00 |          - |
-| DeviceDetectorNET_Multi         | Multi      |   97,674,195.8 ns | 16,808.76 | 61596159 B |
-| DeviceDetectorNET_Cached_Multi  | Multi      |  100,857,705.7 ns | 17,356.61 | 61594030 B |
+| Method                          | Categories | Mean               | Ratio     | Gen0    | Gen1   | Gen2 | Allocated  |
+|-------------------------------- |----------- |-------------------:|----------:|--------:|-------:|-----:|-----------:|
+| Yacd_Single                     | Single     |          561.0 ns  |      1.00 |       - |      - |    - |          - |
+| DeviceDetectorNET_Single        | Single     |    7,915,908.6 ns  | 14,112.76 |  645.00 | 161.00 | 1.00 |  5165556 B |
+| DeviceDetectorNET_Cached_Single | Single     |    8,267,446.1 ns  | 14,739.49 |  645.00 | 161.00 | 1.00 |  5165345 B |
+|                                 |            |                    |           |         |        |      |            |
+| Yacd_Multi (10 UAs)             | Multi      |        5,810.9 ns  |      1.00 |       - |      - |    - |          - |
+| DeviceDetectorNET_Multi         | Multi      |   97,674,195.8 ns  | 16,808.76 | 7695.00 |1923.00 |12.00 | 61596159 B |
+| DeviceDetectorNET_Cached_Multi  | Multi      |  100,857,705.7 ns  | 17,356.61 | 7695.00 |1923.00 |12.00 | 61594030 B |
 ```
 
 DeviceDetector.NET uses regex-based matching with YAML rule files, which accounts for the difference in throughput and memory. Yacd avoids regex entirely and returns spans into the original string, resulting in zero managed allocations per parse.
