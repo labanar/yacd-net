@@ -1,5 +1,11 @@
 # Yacd — Yet Another Client Detector
 
+[![NuGet](https://img.shields.io/nuget/v/Yacd.svg)](https://www.nuget.org/packages/Yacd)
+[![NuGet Downloads](https://img.shields.io/nuget/dt/Yacd.svg)](https://www.nuget.org/packages/Yacd)
+[![GitHub Release](https://img.shields.io/github/v/release/labanar/yacd-net)](https://github.com/labanar/yacd-net/releases)
+[![GitHub License](https://img.shields.io/github/license/labanar/yacd-net)](https://github.com/labanar/yacd-net/blob/master/LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/labanar/yacd-net)](https://github.com/labanar/yacd-net)
+
 A performance-oriented user agent parser for .NET. Designed to minimize allocations and maximize throughput for high-traffic server workloads.
 
 ## Design
