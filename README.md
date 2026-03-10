@@ -107,18 +107,21 @@ UserAgentResult result = UserAgentResult.Create(info);
 Compared against [DeviceDetector.NET](https://github.com/totpero/DeviceDetector.NET) v6.5.0 (with and without its `DictionaryCache`). DeviceDetector.NET's YAML/regex rules are pre-loaded via a warmup parse in `GlobalSetup`, and the cached variant's `DictionaryCache` is pre-primed with all benchmark UAs — so these numbers reflect steady-state performance, not cold-start.
 
 ```
-BenchmarkDotNet v0.14.0, Windows 11
-.NET 10.0.2, X64 RyuJIT AVX2
+BenchmarkDotNet v0.14.0, Ubuntu 24.04.4 LTS (Noble Numbat)
+AMD Ryzen 9 5950X, 1 CPU, 32 logical and 16 physical cores
+.NET SDK 10.0.103
+  [Host]     : .NET 10.0.3 (10.0.326.7603), X64 RyuJIT AVX2
+  DefaultJob : .NET 10.0.3 (10.0.326.7603), X64 RyuJIT AVX2
 
-| Method                          | Categories | Mean             | Ratio     | Allocated  |
-|-------------------------------- |----------- |-----------------:|----------:|-----------:|
-| Yacd_Single                     | Single     |          561.0 ns |      1.00 |          - |
-| DeviceDetectorNET_Single        | Single     |    7,915,908.6 ns | 14,112.76 |  5165556 B |
-| DeviceDetectorNET_Cached_Single | Single     |    8,267,446.1 ns | 14,739.49 |  5165345 B |
-|                                 |            |                   |           |            |
-| Yacd_Multi (10 UAs)             | Multi      |        5,810.9 ns |      1.00 |          - |
-| DeviceDetectorNET_Multi         | Multi      |   97,674,195.8 ns | 16,808.76 | 61596159 B |
-| DeviceDetectorNET_Cached_Multi  | Multi      |  100,857,705.7 ns | 17,356.61 | 61594030 B |
+| Method                          | Categories | Mean             | Ratio     | Gen0      | Gen1      | Allocated  | Alloc Ratio |
+|-------------------------------- |----------- |-----------------:|----------:|----------:|----------:|-----------:|------------:|
+| Yacd_Multi                      | Multi      |       5,366.7 ns |      1.00 |         - |         - |          - |          NA |
+| DeviceDetectorNET_Multi         | Multi      | 107,593,217.1 ns | 20,063.14 | 3400.0000 | 1400.0000 | 60950915 B |          NA |
+| DeviceDetectorNET_Cached_Multi  | Multi      | 107,740,775.1 ns | 20,090.66 | 3400.0000 | 1400.0000 | 60949139 B |          NA |
+|                                 |            |                  |           |           |           |            |             |
+| Yacd_Single                     | Single     |         502.2 ns |      1.00 |         - |         - |          - |          NA |
+| DeviceDetectorNET_Single        | Single     |   8,651,437.1 ns | 17,232.69 |  265.6250 |  109.3750 |  5102864 B |          NA |
+| DeviceDetectorNET_Cached_Single | Single     |   8,460,398.6 ns | 16,852.17 |  265.6250 |  109.3750 |  5102648 B |          NA |
 ```
 
 DeviceDetector.NET uses regex-based matching with YAML rule files, which accounts for the difference in throughput and memory. Yacd avoids regex entirely and returns spans into the original string, resulting in zero managed allocations per parse.
