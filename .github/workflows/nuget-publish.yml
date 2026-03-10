@@ -2,7 +2,7 @@ name: Build and Publish to NuGet
 
 on:
   release:
-    types: [published]
+    types: [published, released]
 
 jobs:
   build-and-publish:
@@ -29,7 +29,15 @@ jobs:
 
       - name: Extract version from tag
         id: version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [ "${{ github.event.release.prerelease }}" = "true" ]; then
+            # Append -preview suffix if not already present
+            if [[ "$VERSION" != *-* ]]; then
+              VERSION="${VERSION}-preview"
+            fi
+          fi
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
 
       - name: Pack
         run: dotnet pack src/Yacd/Yacd.csproj --configuration Release --no-build -p:PackageVersion=${{ steps.version.outputs.VERSION }} --output ./nupkgs
