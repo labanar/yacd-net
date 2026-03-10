@@ -6,6 +6,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PackageId>Yacd</PackageId>
+    <Description>A zero-allocation, high-performance user agent parser for .NET. Uses deterministic string matching with no regex, returning ref struct results that slice directly into the original UA string.</Description>
+    <PackageTags>user-agent;parser;device-detection;browser-detection;zero-allocation;high-performance</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -18,6 +21,10 @@
 
   <ItemGroup>
     <AdditionalFiles Include="..\..\data\supported_devices.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>

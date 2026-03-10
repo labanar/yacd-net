@@ -5,6 +5,9 @@
     <RootNamespace>Yacd.AspNetCore</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <PackageId>Yacd.AspNetCore</PackageId>
+    <Description>ASP.NET Core middleware for Yacd user agent parser. Automatically handles Client Hints negotiation and provides parsed user agent results via HttpContext.</Description>
+    <PackageTags>user-agent;parser;aspnetcore;middleware;client-hints</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +16,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Yacd\Yacd.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\README.md" Pack="true" PackagePath="/" />
   </ItemGroup>
 
 </Project>
