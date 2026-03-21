@@ -7,7 +7,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/labanar/yacd-net</PackageProjectUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <Copyright>Copyright (c) Ryan Labanar</Copyright>
+    <Copyright>Copyright (c) Rami Labana</Copyright>
   </PropertyGroup>
 
 </Project>
