@@ -6,7 +6,13 @@ on:
 
 jobs:
   build-and-publish:
+    # A regular release fires both `published` and `released`; run once per release.
+    # `published` covers new pre-releases, `released` covers full releases and promotions.
+    if: github.event.action == 'released' || github.event.release.prerelease
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # OIDC token for NuGet Trusted Publishing
 
     steps:
       - uses: actions/checkout@v4
@@ -42,5 +48,12 @@ jobs:
       - name: Pack
         run: dotnet pack src/Yacd/Yacd.csproj --configuration Release --no-build -p:PackageVersion=${{ steps.version.outputs.VERSION }} --output ./nupkgs
 
+      # Exchange the GitHub OIDC token for a short-lived (1h) NuGet API key
+      - name: NuGet login (Trusted Publishing)
+        uses: NuGet/login@v1
+        id: login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
       - name: Push to NuGet
-        run: dotnet nuget push ./nupkgs/*.nupkg --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        run: dotnet nuget push ./nupkgs/*.nupkg --api-key ${{ steps.login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
