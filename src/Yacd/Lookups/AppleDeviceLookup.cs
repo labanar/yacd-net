@@ -4,7 +4,7 @@ namespace Yacd.Lookups;
 
 public static class AppleDeviceLookup
 {
-    private static readonly FrozenDictionary<string, DeviceEntry> s_devices = new Dictionary<string, DeviceEntry>(229)
+    private static readonly FrozenDictionary<string, DeviceEntry> s_devices = new Dictionary<string, DeviceEntry>(242)
     {
         // Simulators
         { "i386", new DeviceEntry("Apple", "iPhone Simulator") },
@@ -74,6 +74,11 @@ public static class AppleDeviceLookup
         { "iPhone18,2", new DeviceEntry("Apple", "iPhone 17 Pro Max") },
         { "iPhone18,3", new DeviceEntry("Apple", "iPhone 17") },
         { "iPhone18,4", new DeviceEntry("Apple", "iPhone Air") },
+        { "iPhone18,5", new DeviceEntry("Apple", "iPhone 17e") },
+        { "iPhone19,2", new DeviceEntry("Apple", "iPhone 18 Pro") },
+        { "iPhone19,3", new DeviceEntry("Apple", "iPhone 18 Pro Max") },
+        { "iPhone19,4", new DeviceEntry("Apple", "iPhone Duo") },
+        { "iPhone19,7", new DeviceEntry("Apple", "iPhone 18 Pro Max") },
 
         // iPods
         { "iPod1,1", new DeviceEntry("Apple", "1st Gen iPod") },
@@ -183,6 +188,16 @@ public static class AppleDeviceLookup
         { "iPad16,4", new DeviceEntry("Apple", "iPad Pro 11 inch 5th Gen (WiFi+Cellular)") },
         { "iPad16,5", new DeviceEntry("Apple", "iPad Pro 12.9 inch 7th Gen (WiFi)") },
         { "iPad16,6", new DeviceEntry("Apple", "iPad Pro 12.9 inch 7th Gen (WiFi+Cellular)") },
+        { "iPad16,8", new DeviceEntry("Apple", "iPad Air 11-inch 8th Gen (WiFi)") },
+        { "iPad16,9", new DeviceEntry("Apple", "iPad Air 11-inch 8th Gen (WiFi+Cellular)") },
+        { "iPad16,10", new DeviceEntry("Apple", "iPad Air 13-inch 8th Gen (WiFi)") },
+        { "iPad16,11", new DeviceEntry("Apple", "iPad Air 13-inch 8th Gen (WiFi+Cellular)") },
+        { "iPad17,1", new DeviceEntry("Apple", "iPad Pro 11-inch (M5) (WiFi)") },
+        { "iPad17,2", new DeviceEntry("Apple", "iPad Pro 11-inch (M5) (WiFi+Cellular)") },
+        { "iPad17,3", new DeviceEntry("Apple", "iPad Pro 13-inch (M5) (WiFi)") },
+        { "iPad17,4", new DeviceEntry("Apple", "iPad Pro 13-inch (M5) (WiFi+Cellular)") },
+        { "iPad19,1", new DeviceEntry("Apple", "iPad mini (A20 Pro) (WiFi)") },
+        { "iPad19,2", new DeviceEntry("Apple", "iPad mini (A20 Pro) (WiFi+Cellular)") },
 
         // Apple Watch
         { "Watch1,1", new DeviceEntry("Apple", "Apple Watch 38mm case") },

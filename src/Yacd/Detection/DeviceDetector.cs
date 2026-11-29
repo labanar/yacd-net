@@ -86,6 +86,11 @@ internal ref struct DeviceDetector
         // --- Standard model lookup ---
         if (_model.Length > 0) return; // already resolved
 
+        // Facebook/Messenger in-app UAs carry the device in a bracketed comment:
+        // "[FBAN/FBIOS;...;FBDV/iPhone18,4;...]" → look up "iPhone18,4"
+        if (token.StartsWith("FBDV/", StringComparison.Ordinal))
+            token = token[5..];
+
         // Try Android lookup first (more entries, more likely)
         if (AndroidDeviceLookup.TryGetDevice(token, out var androidEntry))
         {
